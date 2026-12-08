@@ -119,7 +119,7 @@
 
   function win() {
     busy = true; wanted.innerHTML = ''; lanes.innerHTML = '';
-    const o = overlay('<p class="big">All 3 brought in</p><p class="muted">Pick the drifter you want to keep.</p><div class="drift-pick"></div>');
+    const o = overlay('<p class="big">All 3 brought in</p><p class="muted">Tap the drifter you want to keep. It opens your whitelist application.</p><div class="drift-pick"></div>');
     const wrap = o.querySelector('.drift-pick');
     caught.forEach((c) => {
       const b = el('button'); b.type = 'button'; const img = el('img'); img.alt = ''; img.src = svgUrl(c.p.svg); b.appendChild(img);
