@@ -1,75 +1,137 @@
-/* Drifters: catch a drifter as it floats past. */
+/* Drifters: bounty hunt. Each round a WANTED poster shows one drifter. Catch that exact drifter
+   as the crowd drifts past. The decoys share most of its traits, the crowd gets bigger and faster
+   each round, and there's a clock. Wrong catch or time out costs a life; lose all 3 and you start over.
+   Clear 3 rounds, then keep one of the drifters you caught. */
 (function () {
-  const G = window.ArtGen, { stage, el, svgUrl, done, rnd } = WL;
+  const G = window.ArtGen, { stage, el, svgUrl, done, rnd, toast } = WL;
   const seed = rnd() % 1000000;
-  let next = 1 + (rnd() % 5000), floaters = [], raf = 0, caught = false;
+  const ROUNDS = [{ n: 6, speed: 1.1, time: 14 }, { n: 8, speed: 1.6, time: 12 }, { n: 10, speed: 2.1, time: 10 }];
+  let next = 1 + (rnd() % 5000), floaters = [], raf = 0, round = 0, lives = 3, target = null, caught = [], left = 0, endAt = 0, busy = false, last = 0;
 
-  stage.style.height = 'min(70vh,520px)';
-  const lanes = el('div', 'drift-lanes');
-  const bar = el('div', 'drift-bar', '<span>Tap a drifter to catch it</span>');
-  stage.append(lanes, bar);
-  const css = el('style', null, `
-    .drift-lanes{position:absolute;inset:0;overflow:hidden;background:
-      repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 46px),radial-gradient(circle at 50% 120%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 60%)}
-    .drifter{position:absolute;left:0;top:0;width:clamp(96px,22vw,150px);aspect-ratio:1;border-radius:18px;overflow:hidden;cursor:pointer;
-      box-shadow:0 10px 30px -10px #000;border:2px solid #ffffff22;will-change:transform;touch-action:manipulation}
+  stage.style.height = 'min(74vh,560px)';
+  const lanes = el('div', 'drift-lanes'), hud = el('div', 'drift-hud'), wanted = el('div', 'drift-wanted');
+  stage.append(lanes, hud, wanted);
+  document.head.appendChild(el('style', null, `
+    .drift-lanes{position:absolute;inset:0;overflow:hidden}
+    .drifter{position:absolute;left:0;top:0;width:clamp(78px,17vw,120px);aspect-ratio:1;overflow:hidden;cursor:crosshair;will-change:transform;touch-action:manipulation}
     .drifter img{width:100%;height:100%;display:block;pointer-events:none}
-    .drifter:hover{border-color:var(--accent)}
-    .drift-bar{position:absolute;left:0;right:0;bottom:0;padding:12px;text-align:center;font-size:14px;color:#cfc8bd;background:linear-gradient(transparent,#000a)}
-    .caught{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#000c;padding:16px}
-    .caught .art{width:min(62vw,300px);aspect-ratio:1;border-radius:18px;overflow:hidden;border:2px solid var(--accent)}
-    .caught .art img{width:100%;height:100%;display:block}`);
-  document.head.appendChild(css);
+    .drifter.miss{animation:miss .4s}
+    @keyframes miss{0%,100%{filter:none}40%{filter:grayscale(1) brightness(.5)}}
+    .drift-hud{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font:700 14px/1 ui-monospace,Menlo,monospace;color:#fff;background:linear-gradient(transparent,#000b);z-index:20;pointer-events:none}
+    .drift-hud .clock.low{color:#ff5b1f}
+    .drift-wanted{position:absolute;top:10px;left:10px;z-index:21;width:clamp(96px,20vw,132px);background:#fffaf0;padding:6px 6px 0;box-shadow:3px 4px 0 #000;transform:rotate(-3deg);pointer-events:none;text-align:center}
+    .drift-wanted b{display:block;font:400 18px/1.2 Anton,Impact,sans-serif;color:#c21;letter-spacing:.08em}
+    .drift-wanted img{width:100%;aspect-ratio:1;display:block}
+    .drift-wanted small{display:block;font:600 11px/1.6 system-ui,sans-serif;color:#16130f}
+    .drift-wanted:empty{display:none}
+    .drift-over{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#000d;padding:16px;text-align:center}
+    .drift-pick{display:grid;grid-template-columns:repeat(3,minmax(0,130px));gap:10px}
+    .drift-pick button{aspect-ratio:1;padding:0;border:4px solid #fffaf0;background:#000;cursor:pointer}
+    .drift-pick img{width:100%;height:100%;display:block}`));
 
-  function spawn(fromLeft, slot, of) {
-    const index = next++;
-    const p = G.generatePiece(index, seed, 'any', { animate: true });
-    const d = el('div', 'drifter'); const img = el('img'); img.alt = ''; img.src = svgUrl(p.svg); d.appendChild(img);
+  const piece = (i) => G.generatePiece(i, seed, 'any', { animate: true });
+  const shared = (a, b) => Object.keys(a.traits).filter((k) => a.traits[k] === b.traits[k]).length;
+
+  function lookalikes(tp, count) {
+    // the decoys are the drifters that share the most traits with the wanted one
+    const pool = [];
+    for (let k = 0; k < 160; k++) { const i = next++; const p = piece(i); pool.push({ i, p, s: shared(p, tp) }); }
+    pool.sort((a, b) => b.s - a.s);
+    return pool.slice(0, count);
+  }
+
+  function hudDraw() {
+    const secs = Math.max(0, Math.ceil((endAt - performance.now()) / 1000));
+    hud.innerHTML = `<span>Round ${round + 1}/${ROUNDS.length}</span><span>${'♥'.repeat(lives)}<span style="opacity:.3">${'♥'.repeat(3 - lives)}</span></span><span class="clock ${secs <= 3 ? 'low' : ''}">${secs}s</span>`;
+  }
+
+  function spawn(item, slot, of, speed) {
+    const d = el('div', 'drifter'); const img = el('img'); img.alt = ''; img.src = svgUrl(item.p.svg); d.appendChild(img);
     lanes.appendChild(d);
-    const W = stage.clientWidth, H = stage.clientHeight, size = d.offsetWidth || 130;
-    const spread = slot != null; // the opening set is spaced out evenly so nobody starts stacked
-    const f = { d, index, size, x: fromLeft ? -size - Math.random() * W * 0.6 : spread ? (slot / of) * (W + size) - size * 0.6 : Math.random() * (W - size),
-      y: 20 + (spread ? ((slot * 0.618 + 0.1) % 1) : Math.random()) * Math.max(10, H - size - 80), vx: 0.35 + Math.random() * 0.55, bob: Math.random() * 6.28, rot: (Math.random() - 0.5) * 10 };
-    d.addEventListener('click', () => catchIt(f));
+    const W = stage.clientWidth, H = stage.clientHeight, size = d.offsetWidth || 110;
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    const f = { d, item, size, dir, x: (slot / of) * (W + size) - size * 0.5, y: 50 + ((slot * 0.618 + Math.random() * 0.2) % 1) * Math.max(10, H - size - 110),
+      vx: dir * speed * (0.7 + Math.random() * 0.6), bob: Math.random() * 6.28, bobAmp: 8 + Math.random() * 18, rot: (Math.random() - 0.5) * 12 };
+    d.style.zIndex = 1 + Math.floor(Math.random() * 10);
+    d.addEventListener('pointerdown', (e) => { e.preventDefault(); grab(f); });
     floaters.push(f);
   }
 
-  function tick() {
+  function startRound() {
+    busy = false; lanes.innerHTML = ''; floaters = [];
+    const R = ROUNDS[round];
+    const ti = next++; const tp = piece(ti);
+    target = { i: ti, p: tp };
+    wanted.innerHTML = '<b>WANTED</b><img alt=""><small></small>';
+    wanted.querySelector('img').src = svgUrl(tp.svg);
+    wanted.querySelector('small').textContent = G.characterName(ti, seed);
+    const items = lookalikes(tp, R.n - 1); items.splice(Math.floor(Math.random() * R.n), 0, target);
+    items.forEach((it, k) => spawn(it, k, R.n, R.speed));
+    endAt = performance.now() + R.time * 1000;
+  }
+
+  function loseLife(why) {
+    lives--; toast(why);
+    if (lives <= 0) return gameOver();
+    startRound();
+  }
+
+  function grab(f) {
+    if (busy) return;
+    if (f.item.i === target.i) {
+      busy = true; caught.push(target); f.d.style.outline = '4px solid #3ddc84';
+      round++;
+      setTimeout(() => (round >= ROUNDS.length ? win() : (toast('Got them! Round ' + (round + 1)), startRound())), 500);
+    } else {
+      f.d.classList.remove('miss'); void f.d.offsetWidth; f.d.classList.add('miss');
+      loseLife('Wrong drifter! That one only looks like them.');
+    }
+  }
+
+  function tick(t) {
+    const dt = Math.min(48, t - (last || t)) / 16.7; last = t;
     const W = stage.clientWidth;
-    for (const f of floaters) {
-      f.x += f.vx; f.bob += 0.02;
-      if (f.x > W + 10) { f.x = -f.size - 40 - Math.random() * 200; }
-      f.d.style.transform = `translate(${f.x}px,${f.y + Math.sin(f.bob) * 10}px) rotate(${f.rot + Math.sin(f.bob * 0.7) * 4}deg)`;
+    if (!busy && round < ROUNDS.length) {
+      for (const f of floaters) {
+        f.x += f.vx * dt; f.bob += 0.035 * dt;
+        if (f.dir > 0 && f.x > W + 10) f.x = -f.size - 10;
+        if (f.dir < 0 && f.x < -f.size - 10) f.x = W + 10;
+        f.d.style.transform = `translate(${f.x}px,${f.y + Math.sin(f.bob) * f.bobAmp}px) rotate(${f.rot + Math.sin(f.bob * 0.7) * 6}deg)`;
+      }
+      if (performance.now() > endAt) loseLife('Too slow! They got away.');
+      hudDraw();
     }
     raf = requestAnimationFrame(tick);
   }
 
-  function catchIt(f) {
-    if (caught) return;
-    caught = true; cancelAnimationFrame(raf);
-    const p = G.generatePiece(f.index, seed, 'any', { animate: true });
-    const still = G.generatePiece(f.index, seed, 'any', { animate: false });
-    const name = G.characterName(f.index, seed);
-    const box = el('div', 'caught');
-    box.innerHTML = '<p class="big"></p><div class="art"><img alt=""></div><div class="row"><button class="btn primary" type="button">Keep this drifter</button><button class="btn ghost" type="button">Let it drift</button></div>';
-    box.querySelector('.big').textContent = 'You caught ' + name;
-    box.querySelector('img').src = svgUrl(p.svg);
-    const [keep, release] = box.querySelectorAll('button');
-    keep.onclick = () => done({ name, id: seed + ':' + f.index, svg: p.svg, svgStatic: still.svg, traits: p.traits });
-    release.onclick = () => {
-      box.remove(); caught = false;
-      floaters = floaters.filter((x) => x !== f); f.d.remove(); spawn(true); tick();
-    };
-    stage.appendChild(box);
+  function overlay(html) { stage.querySelectorAll('.drift-over').forEach((o) => o.remove()); const o = el('div', 'drift-over', html); stage.appendChild(o); return o; }
+
+  function gameOver() {
+    busy = true; round = ROUNDS.length; wanted.innerHTML = ''; lanes.innerHTML = '';
+    const o = overlay('<p class="big">Out of lives</p><p class="muted">The decoys look a lot alike. Check the face and the clothes.</p><button class="btn primary" type="button">Start over</button>');
+    o.querySelector('button').onclick = start;
+  }
+
+  function win() {
+    busy = true; wanted.innerHTML = ''; lanes.innerHTML = '';
+    const o = overlay('<p class="big">All 3 brought in</p><p class="muted">Pick the drifter you want to keep.</p><div class="drift-pick"></div>');
+    const wrap = o.querySelector('.drift-pick');
+    caught.forEach((c) => {
+      const b = el('button'); b.type = 'button'; const img = el('img'); img.alt = ''; img.src = svgUrl(c.p.svg); b.appendChild(img);
+      b.onclick = () => {
+        const still = G.generatePiece(c.i, seed, 'any', { animate: false });
+        done({ name: G.characterName(c.i, seed), id: seed + ':' + c.i, svg: c.p.svg, svgStatic: still.svg, traits: c.p.traits });
+      };
+      wrap.appendChild(b);
+    });
   }
 
   function start() {
-    lanes.innerHTML = ''; floaters = []; caught = false; cancelAnimationFrame(raf);
-    stage.querySelectorAll('.caught').forEach((b) => b.remove());
-    const n = stage.clientWidth < 560 ? 4 : 6;
-    for (let i = 0; i < n; i++) spawn(false, i, n);
-    tick();
+    round = 0; lives = 3; caught = []; busy = true; lanes.innerHTML = ''; wanted.innerHTML = ''; hud.innerHTML = '';
+    // nothing moves and no clock runs until the player says go
+    const o = overlay('<p class="big">Bounty hunt</p><p class="muted">Catch the drifter on the WANTED poster. The crowd is full of look-alikes.<br>3 rounds, 3 lives, and a clock.</p><button class="btn primary" type="button">Start the hunt</button>');
+    o.querySelector('button').onclick = () => { o.remove(); startRound(); };
   }
   WL.onReplay = start;
-  start();
+  start(); raf = requestAnimationFrame(tick);
 })();
