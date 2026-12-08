@@ -5,7 +5,7 @@
 (function () {
   const G = window.ArtGen, { stage, el, svgUrl, done, rnd, toast } = WL;
   const seed = rnd() % 1000000;
-  const ROUNDS = [{ n: 6, speed: 1.1, time: 14 }, { n: 8, speed: 1.6, time: 12 }, { n: 10, speed: 2.1, time: 10 }];
+  const ROUNDS = [{ n: 12, speed: 1.1, time: 15 }, { n: 16, speed: 1.5, time: 13 }, { n: 20, speed: 1.9, time: 11 }];
   let next = 1 + (rnd() % 5000), floaters = [], raf = 0, round = 0, lives = 3, target = null, caught = [], left = 0, endAt = 0, busy = false, last = 0;
 
   stage.style.height = 'min(74vh,560px)';
@@ -13,7 +13,7 @@
   stage.append(lanes, hud, wanted);
   document.head.appendChild(el('style', null, `
     .drift-lanes{position:absolute;inset:0;overflow:hidden}
-    .drifter{position:absolute;left:0;top:0;width:clamp(78px,17vw,120px);aspect-ratio:1;overflow:hidden;cursor:crosshair;will-change:transform;touch-action:manipulation}
+    .drifter{position:absolute;left:0;top:0;width:clamp(60px,12vw,100px);aspect-ratio:1;overflow:hidden;cursor:crosshair;will-change:transform;touch-action:manipulation}
     .drifter img{width:100%;height:100%;display:block;pointer-events:none}
     .drifter.miss{animation:miss .4s}
     @keyframes miss{0%,100%{filter:none}40%{filter:grayscale(1) brightness(.5)}}
@@ -33,11 +33,15 @@
   const shared = (a, b) => Object.keys(a.traits).filter((k) => a.traits[k] === b.traits[k]).length;
 
   function lookalikes(tp, count) {
-    // the decoys are the drifters that share the most traits with the wanted one
-    const pool = [];
-    for (let k = 0; k < 160; k++) { const i = next++; const p = piece(i); pool.push({ i, p, s: shared(p, tp) }); }
-    pool.sort((a, b) => b.s - a.s);
-    return pool.slice(0, count);
+    // a crowd of all-different drifters: about half are look-alikes (sharing the most traits with the wanted one),
+    // the rest are random passers-by. No two on screen share the same traits, so nobody looks repeated.
+    const seen = new Set([JSON.stringify(tp.traits)]), pool = [];
+    for (let k = 0; k < 220; k++) { const i = next++; const p = piece(i), key = JSON.stringify(p.traits); if (seen.has(key)) continue; seen.add(key); pool.push({ i, p, s: shared(p, tp) }); }
+    const near = Math.ceil(count / 2);
+    const sorted = pool.slice().sort((a, b) => b.s - a.s), picked = sorted.slice(0, near);
+    const rest = pool.filter((x) => !picked.includes(x));
+    while (picked.length < count && rest.length) picked.push(rest.splice(Math.floor(Math.random() * rest.length), 1)[0]);
+    return picked;
   }
 
   function hudDraw() {
@@ -65,8 +69,9 @@
     wanted.innerHTML = '<b>WANTED</b><img alt=""><small></small>';
     wanted.querySelector('img').src = svgUrl(tp.svg);
     wanted.querySelector('small').textContent = G.characterName(ti, seed);
-    const items = lookalikes(tp, R.n - 1); items.splice(Math.floor(Math.random() * R.n), 0, target);
-    items.forEach((it, k) => spawn(it, k, R.n, R.speed));
+    const count = stage.clientWidth < 560 ? Math.round(R.n * 0.6) : R.n; // fewer on small phones so they still fit
+    const items = lookalikes(tp, count - 1); items.splice(Math.floor(Math.random() * (items.length + 1)), 0, target);
+    const n = items.length; items.forEach((it, k) => spawn(it, k, n, R.speed));
     endAt = performance.now() + R.time * 1000;
   }
 
