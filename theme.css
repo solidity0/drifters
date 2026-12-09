@@ -135,3 +135,5 @@ body.dr-lock{overflow:hidden}
 .dr-tile .art img,.dr-label{transition:opacity .28s ease,transform .28s ease}
 .dr-tile.swap .art img{opacity:0;transform:scale(.94)}.dr-tile.swap .dr-label{opacity:0}
 @media(prefers-reduced-motion:reduce){.dr-tile .art img,.dr-label{transition:none}}
+.dr-big svg{display:block;width:100%;height:100%}
+.top{--mu-c:#f3ede2}

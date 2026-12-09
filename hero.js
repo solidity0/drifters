@@ -65,14 +65,17 @@
   const box = WL.el('div', 'dr-view'); box.hidden = true;
   box.innerHTML = '<div class="dr-card" role="dialog" aria-modal="true">'
     + '<div class="dr-head"><div class="dr-who"><h3></h3><p class="dr-name"></p></div><button class="dr-x" type="button" aria-label="Close">×</button></div>'
-    + '<div class="dr-big"><img alt=""></div><div class="dr-info"><ul class="dr-traits"></ul>'
+    + '<div class="dr-big" role="img"></div><div class="dr-info"><ul class="dr-traits"></ul>'
     + '<div class="dr-nav"><button type="button" class="prev">← Prev</button><button type="button" class="next">Next →</button></div></div></div>';
   document.body.appendChild(box);
   let cur = 0;
   function open(i) {
     cur = (i + pieces.length) % pieces.length;
     const p = pieces[cur];
-    box.querySelector('.dr-big img').src = p.url;
+    // drawn straight into the page so it animates on phones too (iPhones can freeze a reused image)
+    const big = box.querySelector('.dr-big');
+    big.innerHTML = p.svg; big.setAttribute('aria-label', 'Drifter #' + p.index);
+    const sv = big.querySelector('svg'); if (sv) { sv.removeAttribute('width'); sv.removeAttribute('height'); sv.setAttribute('preserveAspectRatio', 'xMidYMid meet'); }
     box.querySelector('h3').textContent = 'Drifter #' + p.index;
     box.querySelector('h3').classList.toggle('one', p.one);
     box.querySelector('.dr-name').textContent = G.characterName(p.index, seed) + (p.one ? ' · 1/1' : '');
