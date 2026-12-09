@@ -8,19 +8,57 @@
   }
   const LABELS = { background: 'Background', body: 'Body', build: 'Build', bodyColor: 'Body color', size: 'Size', headShape: 'Head shape',
     headColor: 'Head color', eyeShape: 'Eyes', eyeColor: 'Eye color', mouth: 'Mouth', accessory: 'Accessory' };
-  const grid = WL.el('div', 'dr-gallery'), start = 1 + (seed % 3000), pieces = [];
-  for (let i = 0; i < 21; i++) {
-    const idx = start + i, one = i % 3 !== 2; // mostly 1/1s, like the gallery's top rows
-    const p = G.generatePiece(idx, seed, 'any', { animate: true, isOneOfOne: one });
-    p.one = one; p.url = WL.svgUrl(p.svg); pieces.push(p);
-    const t = WL.el('button', 'dr-tile'); t.type = 'button';
-    t.setAttribute('aria-label', 'Drifter #' + idx + ': view traits');
-    t.innerHTML = '<span class="art"><img alt=""></span><span class="dr-label"><span class="nm">Drifter </span>#' + idx + (one ? ' · 1/1' : '') + '</span>';
-    t.querySelector('img').src = p.url;
-    if (one) t.querySelector('.dr-label').classList.add('one');
-    t.onclick = () => open(i);
-    grid.appendChild(t);
+  const grid = WL.el('div', 'dr-gallery'), N = 21, tiles = [];
+  let pieces = [], batch = 0;
+  const mkUrl = (svg) => URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  // a fresh set of characters: a new run of numbers each time, mostly 1/1s like the gallery's top rows
+  function makeSet() {
+    const start = 1 + ((seed + batch * 997) % 3800); batch++;
+    return Array.from({ length: N }, (_, i) => {
+      const idx = start + i, one = i % 3 !== 2;
+      const p = G.generatePiece(idx, seed, 'any', { animate: true, isOneOfOne: one });
+      p.one = one; p.url = mkUrl(p.svg); return p;
+    });
   }
+  function label(t, p) {
+    const l = t.querySelector('.dr-label');
+    l.innerHTML = '<span class="nm">Drifter </span>#' + p.index + (p.one ? ' · 1/1' : '');
+    l.classList.toggle('one', p.one);
+    t.setAttribute('aria-label', 'Drifter #' + p.index + ': view traits');
+  }
+  for (let i = 0; i < N; i++) {
+    const t = WL.el('button', 'dr-tile'); t.type = 'button';
+    t.innerHTML = '<span class="art"><img alt=""></span><span class="dr-label"></span>';
+    t.onclick = () => open(i);
+    tiles.push(t); grid.appendChild(t);
+  }
+  pieces = makeSet();
+  pieces.forEach((p, i) => { tiles[i].querySelector('img').src = p.url; label(tiles[i], p); });
+
+  // every 10 seconds the board fills with new characters, fading across in a wave.
+  // It holds still while the pointer is on it, a character is open, or the tab is in the background.
+  let hover = false;
+  grid.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hover = true; });
+  grid.addEventListener('pointerleave', () => { hover = false; });
+  function refresh() {
+    if (hover || !box.hidden || document.hidden) return;
+    const old = pieces, next = makeSet(), cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length || 7;
+    pieces = next;
+    tiles.forEach((t, i) => {
+      const delay = ((i % cols) + Math.floor(i / cols)) * 70;
+      setTimeout(() => {
+        t.classList.add('swap');
+        setTimeout(() => {
+          const img = t.querySelector('img');
+          img.onload = () => t.classList.remove('swap');
+          img.src = next[i].url; label(t, next[i]);
+          setTimeout(() => t.classList.remove('swap'), 600);
+        }, 280);
+      }, delay);
+    });
+    setTimeout(() => old.forEach((p) => URL.revokeObjectURL(p.url)), 4000);
+  }
+  setInterval(refresh, 10000);
   art.appendChild(grid);
 
   // the viewer: the piece big and live, with its traits and how rare each one is

@@ -120,3 +120,7 @@ body.dr-lock{overflow:hidden}
 .dr-x{position:absolute;top:8px;right:8px;padding:2px 10px;font-size:18px;line-height:1.2;z-index:1;background:#141414}
 @media(max-width:700px){.dr-card{grid-template-columns:1fr;padding:12px;gap:12px}.dr-traits li{grid-template-columns:84px 1fr auto}}
 .top{--mu-c:#f3ede2}
+/* board refresh: each tile fades out and back in with its new character */
+.dr-tile .art img,.dr-label{transition:opacity .28s ease,transform .28s ease}
+.dr-tile.swap .art img{opacity:0;transform:scale(.94)}.dr-tile.swap .dr-label{opacity:0}
+@media(prefers-reduced-motion:reduce){.dr-tile .art img,.dr-label{transition:none}}
