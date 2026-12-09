@@ -37,16 +37,18 @@ input:focus,textarea:focus{border-color:var(--accent);box-shadow:4px 4px 0 var(-
 .status{color:var(--ink)}
 .toast{background:var(--ink);border-radius:0}
 .foot{color:#7b7366}
-/* hero: the Gen 1 gallery view: square tiles of live drifters with a label bar */
-.hero-art{position:relative;display:flex;align-items:center}
-.dr-gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;padding:10px;background:#16130f;box-shadow:6px 6px 0 var(--accent)}
-.dr-tile{display:flex;flex-direction:column;background:#1f1b16;border:1px solid #3a332a;overflow:hidden;transition:border-color .15s,transform .15s}
-.dr-tile:hover{border-color:var(--accent);transform:translateY(-2px)}
+/* hero: the Gen 1 gallery view: small square tiles of live drifters on a dark panel, Space Mono labels */
+.hero{grid-template-columns:1fr}
+.hero-art{position:relative;height:auto;width:100%}
+.dr-gallery{--gc:7;display:grid;grid-template-columns:repeat(var(--gc),1fr);gap:8px;width:100%;padding:10px;background:#080808;border:1px solid #222;box-shadow:6px 6px 0 var(--accent)}
+.dr-tile{display:flex;flex-direction:column;background:#141414;border:1px solid #222;overflow:hidden;transition:border-color .15s}
+.dr-tile:hover{border-color:#f7931a}
 .dr-tile .art{aspect-ratio:1;background:#0e0e0e}
 .dr-tile img{display:block;width:100%;height:100%}
-.dr-label{text-align:left;height:24px;line-height:24px;padding:0 7px;font:10px 'Space Mono',ui-monospace,monospace;color:#f3ede2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:820px){.hero{grid-template-columns:1fr}.hero-art{height:auto}}
-@media(max-width:600px){.dr-gallery{gap:5px;padding:6px}.dr-label{height:20px;line-height:20px;font-size:9px;padding:0 5px}}
+.dr-label{display:block;text-align:left;height:24px;line-height:24px;padding:0 7px;font:10px 'Space Mono',ui-monospace,monospace;color:#f0f0f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0;text-transform:none}
+.dr-label.one{color:#f7931a;font-weight:700}
+@media(max-width:1100px){.dr-gallery{--gc:5}.dr-tile:nth-child(n+16){display:none}}
+@media(max-width:700px){.dr-gallery{--gc:3;gap:5px;padding:6px}.dr-tile:nth-child(n+10){display:none}.dr-label{height:20px;line-height:20px;font-size:9px;padding:0 5px}}
 .caught .btn.ghost{color:#fffaf0;border-color:#fffaf0;box-shadow:4px 4px 0 #fffaf055}
 /* centered top section like the other sites: title, tagline and button centered, art underneath */
 .hero{grid-template-columns:1fr!important;text-align:center;justify-items:center}
@@ -95,3 +97,25 @@ body{--x-theme:light}
 #tasks .req.doing .req-mark{color:#b5650d;border:3px dashed #b5650d;animation:none}#tasks .req.doing .req-mark::after{content:'IN PROGRESS'}
 #tasks .req.doing .req-n{background:#b5650d;color:#fffaf0}
 #tasks .req.doing{box-shadow:5px 5px 0 #b5650d}
+/* gallery tiles are buttons: tap one to see its traits */
+.dr-tile{padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.dr-tile:focus-visible{outline:2px solid #f7931a;outline-offset:1px}
+@media(max-width:700px){.dr-label .nm{display:none}}
+/* trait viewer, in the Gen 1 generator's dark style */
+.dr-view{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.72)}
+.dr-view[hidden]{display:none}
+body.dr-lock{overflow:hidden}
+.dr-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;width:min(860px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#141414;border:1px solid #222;border-top:3px solid #f7931a;padding:18px;color:#f0f0f0;font:12px 'Space Mono',ui-monospace,monospace;text-align:left}
+.dr-big{aspect-ratio:1;background:#0e0e0e}.dr-big img{display:block;width:100%;height:100%}
+.dr-info h3{margin:0 0 2px;font:700 16px 'Space Mono',ui-monospace,monospace;letter-spacing:0;text-transform:none;color:#f0f0f0}.dr-info h3.one{color:#f7931a}
+.dr-name{margin:0 0 12px;color:#888}
+.dr-traits{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:1px;background:#222;border:1px solid #222}
+.dr-traits li{display:grid;grid-template-columns:96px 1fr auto;gap:8px;align-items:center;padding:7px 9px;background:#141414}
+.dr-traits .k{color:#555;text-transform:uppercase;font-size:10px;letter-spacing:.06em}
+.dr-traits .r{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#888}
+.dr-traits .r.uncommon{color:#4fc3f7}.dr-traits .r.rare{color:#b388ff}.dr-traits .r.legendary{color:#f7931a}
+.dr-nav{display:flex;gap:8px}.dr-nav button{flex:1}
+.dr-nav button,.dr-x{font:inherit;padding:9px 14px;border:1px solid #222;background:transparent;color:#f0f0f0;cursor:pointer}
+.dr-nav button:hover,.dr-x:hover{border-color:#f7931a;color:#f7931a}
+.dr-x{position:absolute;top:8px;right:8px;padding:2px 10px;font-size:18px;line-height:1.2;z-index:1;background:#141414}
+@media(max-width:700px){.dr-card{grid-template-columns:1fr;padding:12px;gap:12px}.dr-traits li{grid-template-columns:84px 1fr auto}}
