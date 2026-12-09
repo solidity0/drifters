@@ -47,3 +47,12 @@ input:focus,textarea:focus{border-color:var(--accent);box-shadow:4px 4px 0 var(-
 .poster::after{content:'';position:absolute;top:-10px;left:35%;width:30%;height:20px;background:#f4d35ecc;transform:rotate(4deg)}
 @media(max-width:820px){.hero{grid-template-columns:1fr}.hero-art{height:92vw;max-height:520px}}
 .caught .btn.ghost{color:#fffaf0;border-color:#fffaf0;box-shadow:4px 4px 0 #fffaf055}
+/* centered top section like the other sites: title, tagline and button centered, art underneath */
+.hero{grid-template-columns:1fr!important;text-align:center;justify-items:center}
+.hero .hero-copy{width:100%}
+.hero .tagline{margin-left:auto;margin-right:auto}
+.hero-art{width:100%}
+/* step boxes: one even row, stacked at equal width on narrow screens */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,240px));justify-content:center;gap:10px}
+.steps li{width:100%;box-sizing:border-box;margin:0;white-space:nowrap}
+@media(max-width:780px){.steps{grid-template-columns:minmax(0,300px)}}
