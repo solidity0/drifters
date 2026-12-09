@@ -137,3 +137,6 @@ body.dr-lock{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.dr-tile .art img,.dr-label{transition:none}}
 .dr-big svg{display:block;width:100%;height:100%}
 .top{--mu-c:#f3ede2}
+/* music: a square jukebox plate like the Check my spot button */
+.top .mu-btn{border:2px solid #fffaf0;border-radius:0;font:400 15px/1 Anton,Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:7px 12px;box-shadow:3px 3px 0 #ff5b1f;opacity:1}
+.top .mu-btn.on{background:#ff5b1f;color:#16130f;border-color:#16130f}
