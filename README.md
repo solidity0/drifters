@@ -1,6 +1,6 @@
 # Drifters — whitelist
 
-Whitelist site for Drifters. Visitors play with the real Drifters generator (Sign in with Discord), get their own piece, and apply with their wallet address, X handle, Discord username and a short answer. Applications go to a Google Sheet.
+Whitelist site for Drifters. Visitors play with the real Drifters generator (Prove your X account), get their own piece, and apply with their wallet address, X handle, Discord username and a short answer. Applications go to a Google Sheet.
 
 Setup (Google Sheet, settings, renaming, custom domain): see [SETUP.md](SETUP.md).
 
