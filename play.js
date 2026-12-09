@@ -1,12 +1,14 @@
 /* Drifters: bounty hunt. Each round a WANTED poster shows one drifter. Catch that exact drifter
    as the crowd drifts past. Most decoys share most of its traits, the crowd gets bigger and faster
-   each round, and there's a clock. From round 3 the poster is only up for a few seconds, so you hunt from memory.
+   each round, and there's a clock. From round 2 the poster is only up for a few seconds, so you hunt from memory,
+   and some drifters turn around mid-flight.
    Wrong catch or time out costs a life; lose both and you start over. Clear 4 rounds, then keep one you caught. */
 (function () {
   const G = window.ArtGen, { stage, el, svgUrl, done, rnd, toast } = WL;
   const seed = rnd() % 1000000;
-  const ROUNDS = [{ n: 16, speed: 1.4, time: 12 }, { n: 20, speed: 1.8, time: 10 }, { n: 24, speed: 2.2, time: 10, peek: 3000 }, { n: 28, speed: 2.6, time: 9, peek: 2500 }];
-  const LIVES = 2, NEAR = 0.7; // NEAR: share of the crowd that are close look-alikes
+  const ROUNDS = [{ n: 18, speed: 1.6, time: 11 }, { n: 24, speed: 2.1, time: 10, peek: 3500, turn: 0.25 }, { n: 30, speed: 2.6, time: 9, peek: 2500, turn: 0.35 }, { n: 34, speed: 3, time: 8, peek: 2000, turn: 0.45 }];
+  // turn: share of the crowd that randomly turns around mid-flight, so you can't just follow one
+  const LIVES = 2, NEAR = 0.85; // NEAR: share of the crowd that are close look-alikes
   let peekT = 0, next = 1 + (rnd() % 5000), floaters = [], raf = 0, round = 0, lives = LIVES, target = null, caught = [], left = 0, endAt = 0, busy = false, last = 0;
 
   stage.style.height = 'min(74vh,560px)';
@@ -102,7 +104,12 @@
     const dt = Math.min(48, t - (last || t)) / 16.7; last = t;
     const W = stage.clientWidth;
     if (!busy && round < ROUNDS.length) {
+      const turn = ROUNDS[round].turn || 0;
       for (const f of floaters) {
+        if (turn && performance.now() > (f.nextTurn || 0)) {
+          f.nextTurn = performance.now() + 1200 + Math.random() * 1800;
+          if (Math.random() < turn) { f.dir *= -1; f.vx *= -1; }
+        }
         f.x += f.vx * dt; f.bob += 0.035 * dt;
         if (f.dir > 0 && f.x > W + 10) f.x = -f.size - 10;
         if (f.dir < 0 && f.x < -f.size - 10) f.x = W + 10;
@@ -139,7 +146,7 @@
   function start() {
     round = 0; lives = LIVES; caught = []; clearTimeout(peekT); wanted.classList.remove('gone'); busy = true; lanes.innerHTML = ''; wanted.innerHTML = ''; hud.innerHTML = '';
     // nothing moves and no clock runs until the player says go
-    const o = overlay('<p class="big">Bounty hunt</p><p class="muted">Catch the drifter on the WANTED poster. The crowd is full of look-alikes.<br>' + ROUNDS.length + ' rounds, ' + LIVES + ' lives, and a clock. From round 3 the poster only stays up for a few seconds.</p><button class="btn primary" type="button">Start the hunt</button>');
+    const o = overlay('<p class="big">Bounty hunt</p><p class="muted">Catch the drifter on the WANTED poster. The crowd is full of look-alikes.<br>' + ROUNDS.length + ' rounds, ' + LIVES + ' lives, and a clock. From round 2 the poster only stays up for a few seconds, and drifters turn around mid-flight.</p><button class="btn primary" type="button">Start the hunt</button>');
     o.querySelector('button').onclick = () => { o.remove(); startRound(); };
   }
   WL.onReplay = start;
