@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Drifters — Whitelist</title>
-<meta name="description" content="Characters, drifters, resisters. Clear the bounty board, then apply for the whitelist.">
+<meta name="description" content="Characters, drifters, resisters. Complete the requirements below, then apply for the whitelist.">
 <meta property="og:title" content="Drifters — Whitelist">
-<meta property="og:description" content="Characters, drifters, resisters. Clear the bounty board, then apply for the whitelist.">
+<meta property="og:description" content="Characters, drifters, resisters. Complete the requirements below, then apply for the whitelist.">
 <meta name="theme-color" content="#0f0d0b">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>:root{--accent:#ff8a3d;--accent-2:#ffd166;--bg:#0f0d0b;}</style>
 <link rel="stylesheet" href="style.css?v=73e1336b">
-<link rel="stylesheet" href="theme.css?v=55440409">
+<link rel="stylesheet" href="theme.css?v=f72c5f13">
 </head>
 <body class="site-drifters" data-dc-connect="Sign the board with Discord" data-dc-login="Check in" data-dc-note="Sign once and you can come back any time to see if your claim paid out. Your hunt is saved too.">
 <header class="top">
@@ -22,21 +22,21 @@
 <main id="top">
   <section class="hero">
     <div class="hero-copy">
-    <p class="eyebrow">Bounty board is open</p>
+    <p class="eyebrow">Whitelist applications open</p>
     <h1><span class="c-name">Drifters</span></h1>
-    <p class="tagline">Characters, drifters, resisters. Clear the bounty board, then apply for the whitelist.</p>
+    <p class="tagline">Characters, drifters, resisters. Complete the requirements below, then apply for the whitelist.</p>
     <ol class="steps">
-      <li><span>1</span>Prove your X account</li>
-      <li><span>2</span>Clear the bounty board</li>
-      <li><span>3</span>File your claim</li>
+      <li><span>1</span>Verify your X account</li>
+      <li><span>2</span>Follow, like and repost on X</li>
+      <li><span>3</span>Submit your application</li>
     </ol>
-    <a class="btn primary" href="#tasks">Open the bounty board</a>
+    <a class="btn primary" href="#tasks">Apply for the whitelist</a>
     </div>
     <div class="hero-art" id="hero-art" aria-hidden="true"></div>
   </section>
 
   <section id="me" class="panel me" hidden aria-live="polite">
-    <h2>Your bounty card</h2>
+    <h2>Your application</h2>
     <div class="me-card">
       <img class="me-av" id="me-av" alt="">
       <div class="me-who"><b id="me-name"></b><span id="me-user"></span><span class="me-server" id="me-server" hidden></span></div>
@@ -47,15 +47,15 @@
   </section>
 
   <section id="tasks" class="panel">
-    <h2>Bounty board</h2>
-    <p class="hint">Every line has to be cleared before you can file a claim.</p>
+    <h2>Requirements</h2>
+    <p class="hint">Complete every requirement to unlock the application.</p>
     <ol class="reqs" id="reqs"></ol>
     <p class="fine reqs-note" id="reqs-note"></p>
   </section>
 
   <section id="apply" class="panel locked" hidden>
-    <h2>File your claim</h2>
-    <p class="hint" id="apply-lock">Clear every line on the bounty board above to unlock your claim.</p>
+    <h2>Whitelist application</h2>
+    <p class="hint" id="apply-lock">Complete every requirement above to unlock the application.</p>
     <form id="apply-form" novalidate>
       <label>Wallet address
         <input name="wallet" id="f-wallet" autocomplete="off" spellcheck="false" placeholder="Paste your wallet address" required>
@@ -70,14 +70,14 @@
         <small class="err" data-for="answer"></small>
       </label>
       <label class="hp" aria-hidden="true">Leave empty <input name="website" tabindex="-1" autocomplete="off"></label>
-      <button class="btn primary" type="submit" id="submit">File claim</button>
+      <button class="btn primary" type="submit" id="submit">Submit application</button>
       <p class="status" id="status" role="status"></p>
     </form>
   </section>
 
   <section id="done" class="panel" hidden>
-    <h2>Claim filed</h2>
-    <p>Your claim is on the board. Winners get posted on X.</p>
+    <h2>Application received</h2>
+    <p>Your application is in. Winners are announced on X.</p>
     <a class="btn primary" id="share-x" target="_blank" rel="noopener">Share on X</a>
   </section>
 </main>
