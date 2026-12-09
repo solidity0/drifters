@@ -1,14 +1,15 @@
-/* Drifters hero: a wall of "seen drifting" posters made from real pieces. */
+/* Drifters hero: the Gen 1 gallery view: a grid of live, animated drifters in square tiles, labelled like the generator. */
 (function () {
   const G = window.ArtGen, art = document.getElementById('hero-art'), seed = WL.rnd() % 1000000;
-  const spots = [[2, 6, -6], [52, 0, 4], [28, 40, 2], [0, 52, 5], [54, 50, -5]];
-  spots.forEach(([x, y, r], i) => {
-    const idx = 7 + i * 13, p = G.generatePiece(idx, seed, 'any', { animate: true });
-    const d = WL.el('div', 'poster');
-    d.style.cssText = `left:${x}%;top:${y}%;transform:rotate(${r}deg);z-index:${i === 2 ? 5 : i}`;
-    d.innerHTML = '<img alt=""><p><span></span><small>SEEN DRIFTING</small></p>';
-    d.querySelector('img').src = WL.svgUrl(p.svg);
-    d.querySelector('span').textContent = G.characterName(idx, seed).split(' ')[0];
-    art.appendChild(d);
-  });
+  const grid = WL.el('div', 'dr-gallery');
+  for (let i = 0; i < 9; i++) {
+    const idx = 1 + ((seed + i * 37) % 4000), p = G.generatePiece(idx, seed, 'any', { animate: true });
+    const t = WL.el('div', 'dr-tile');
+    t.innerHTML = '<div class="art"><img alt=""></div><span class="dr-label"></span>';
+    t.querySelector('img').src = WL.svgUrl(p.svg);
+    t.querySelector('img').alt = 'Drifter #' + idx;
+    t.querySelector('.dr-label').textContent = 'Drifter #' + idx;
+    grid.appendChild(t);
+  }
+  art.appendChild(grid);
 })();
