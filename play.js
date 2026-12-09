@@ -1,12 +1,13 @@
 /* Drifters: bounty hunt. Each round a WANTED poster shows one drifter. Catch that exact drifter
-   as the crowd drifts past. The decoys share most of its traits, the crowd gets bigger and faster
-   each round, and there's a clock. Wrong catch or time out costs a life; lose all 3 and you start over.
-   Clear 3 rounds, then keep one of the drifters you caught. */
+   as the crowd drifts past. Most decoys share most of its traits, the crowd gets bigger and faster
+   each round, and there's a clock. From round 3 the poster is only up for a few seconds, so you hunt from memory.
+   Wrong catch or time out costs a life; lose both and you start over. Clear 4 rounds, then keep one you caught. */
 (function () {
   const G = window.ArtGen, { stage, el, svgUrl, done, rnd, toast } = WL;
   const seed = rnd() % 1000000;
-  const ROUNDS = [{ n: 12, speed: 1.1, time: 15 }, { n: 16, speed: 1.5, time: 13 }, { n: 20, speed: 1.9, time: 11 }];
-  let next = 1 + (rnd() % 5000), floaters = [], raf = 0, round = 0, lives = 3, target = null, caught = [], left = 0, endAt = 0, busy = false, last = 0;
+  const ROUNDS = [{ n: 16, speed: 1.4, time: 12 }, { n: 20, speed: 1.8, time: 10 }, { n: 24, speed: 2.2, time: 10, peek: 3000 }, { n: 28, speed: 2.6, time: 9, peek: 2500 }];
+  const LIVES = 2, NEAR = 0.7; // NEAR: share of the crowd that are close look-alikes
+  let peekT = 0, next = 1 + (rnd() % 5000), floaters = [], raf = 0, round = 0, lives = LIVES, target = null, caught = [], left = 0, endAt = 0, busy = false, last = 0;
 
   stage.style.height = 'min(74vh,560px)';
   const lanes = el('div', 'drift-lanes'), hud = el('div', 'drift-hud'), wanted = el('div', 'drift-wanted');
@@ -24,8 +25,10 @@
     .drift-wanted img{width:100%;aspect-ratio:1;display:block}
     .drift-wanted small{display:block;font:600 11px/1.6 system-ui,sans-serif;color:#16130f}
     .drift-wanted:empty{display:none}
+    .drift-wanted.gone img{visibility:hidden}.drift-wanted.gone small{visibility:hidden}
+    .drift-wanted.gone::after{content:'?';position:absolute;left:0;right:0;top:34%;font:400 56px/1 Anton,Impact,sans-serif;color:#16130f}
     .drift-over{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#000d;padding:16px;text-align:center}
-    .drift-pick{display:grid;grid-template-columns:repeat(3,minmax(0,130px));gap:10px}
+    .drift-pick{display:grid;grid-template-columns:repeat(4,minmax(0,120px));gap:10px}@media(max-width:520px){.drift-pick{grid-template-columns:repeat(2,minmax(0,120px))}}
     .drift-pick button{aspect-ratio:1;padding:0;border:4px solid #fffaf0;background:#000;cursor:pointer}
     .drift-pick img{width:100%;height:100%;display:block}`));
 
@@ -33,11 +36,11 @@
   const shared = (a, b) => Object.keys(a.traits).filter((k) => a.traits[k] === b.traits[k]).length;
 
   function lookalikes(tp, count) {
-    // a crowd of all-different drifters: about half are look-alikes (sharing the most traits with the wanted one),
+    // a crowd of all-different drifters: most are look-alikes (sharing the most traits with the wanted one),
     // the rest are random passers-by. No two on screen share the same traits, so nobody looks repeated.
     const seen = new Set([JSON.stringify(tp.traits)]), pool = [];
     for (let k = 0; k < 220; k++) { const i = next++; const p = piece(i), key = JSON.stringify(p.traits); if (seen.has(key)) continue; seen.add(key); pool.push({ i, p, s: shared(p, tp) }); }
-    const near = Math.ceil(count / 2);
+    const near = Math.ceil(count * NEAR);
     const sorted = pool.slice().sort((a, b) => b.s - a.s), picked = sorted.slice(0, near);
     const rest = pool.filter((x) => !picked.includes(x));
     while (picked.length < count && rest.length) picked.push(rest.splice(Math.floor(Math.random() * rest.length), 1)[0]);
@@ -46,7 +49,7 @@
 
   function hudDraw() {
     const secs = Math.max(0, Math.ceil((endAt - performance.now()) / 1000));
-    hud.innerHTML = `<span>Round ${round + 1}/${ROUNDS.length}</span><span>${'♥'.repeat(lives)}<span style="opacity:.3">${'♥'.repeat(3 - lives)}</span></span><span class="clock ${secs <= 3 ? 'low' : ''}">${secs}s</span>`;
+    hud.innerHTML = `<span>Round ${round + 1}/${ROUNDS.length}</span><span>${'♥'.repeat(lives)}<span style="opacity:.3">${'♥'.repeat(LIVES - lives)}</span></span><span class="clock ${secs <= 3 ? 'low' : ''}">${secs}s</span>`;
   }
 
   function spawn(item, slot, of, speed) {
@@ -73,6 +76,8 @@
     const items = lookalikes(tp, count - 1); items.splice(Math.floor(Math.random() * (items.length + 1)), 0, target);
     const n = items.length; items.forEach((it, k) => spawn(it, k, n, R.speed));
     endAt = performance.now() + R.time * 1000;
+    wanted.classList.remove('gone'); clearTimeout(peekT);
+    if (R.peek) peekT = setTimeout(() => { wanted.classList.add('gone'); toast('Poster is down. Find them from memory.'); }, R.peek);
   }
 
   function loseLife(why) {
@@ -112,14 +117,14 @@
   function overlay(html) { stage.querySelectorAll('.drift-over').forEach((o) => o.remove()); const o = el('div', 'drift-over', html); stage.appendChild(o); return o; }
 
   function gameOver() {
-    busy = true; round = ROUNDS.length; wanted.innerHTML = ''; lanes.innerHTML = '';
-    const o = overlay('<p class="big">Out of lives</p><p class="muted">The decoys look a lot alike. Check the face and the clothes.</p><button class="btn primary" type="button">Start over</button>');
+    busy = true; round = ROUNDS.length; clearTimeout(peekT); wanted.innerHTML = ''; lanes.innerHTML = '';
+    const o = overlay('<p class="big">Out of lives</p><p class="muted">The decoys look a lot alike. Check the face, the eyes and the clothes.</p><button class="btn primary" type="button">Start over</button>');
     o.querySelector('button').onclick = start;
   }
 
   function win() {
-    busy = true; wanted.innerHTML = ''; lanes.innerHTML = '';
-    const o = overlay('<p class="big">All 3 brought in</p><p class="muted">Tap the drifter you want to keep. It opens your whitelist application.</p><div class="drift-pick"></div>');
+    busy = true; clearTimeout(peekT); wanted.innerHTML = ''; lanes.innerHTML = '';
+    const o = overlay('<p class="big">All ' + ROUNDS.length + ' brought in</p><p class="muted">Tap the drifter you want to keep. It opens your whitelist application.</p><div class="drift-pick"></div>');
     const wrap = o.querySelector('.drift-pick');
     caught.forEach((c) => {
       const b = el('button'); b.type = 'button'; const img = el('img'); img.alt = ''; img.src = svgUrl(c.p.svg); b.appendChild(img);
@@ -132,9 +137,9 @@
   }
 
   function start() {
-    round = 0; lives = 3; caught = []; busy = true; lanes.innerHTML = ''; wanted.innerHTML = ''; hud.innerHTML = '';
+    round = 0; lives = LIVES; caught = []; clearTimeout(peekT); wanted.classList.remove('gone'); busy = true; lanes.innerHTML = ''; wanted.innerHTML = ''; hud.innerHTML = '';
     // nothing moves and no clock runs until the player says go
-    const o = overlay('<p class="big">Bounty hunt</p><p class="muted">Catch the drifter on the WANTED poster. The crowd is full of look-alikes.<br>3 rounds, 3 lives, and a clock.</p><button class="btn primary" type="button">Start the hunt</button>');
+    const o = overlay('<p class="big">Bounty hunt</p><p class="muted">Catch the drifter on the WANTED poster. The crowd is full of look-alikes.<br>' + ROUNDS.length + ' rounds, ' + LIVES + ' lives, and a clock. From round 3 the poster only stays up for a few seconds.</p><button class="btn primary" type="button">Start the hunt</button>');
     o.querySelector('button').onclick = () => { o.remove(); startRound(); };
   }
   WL.onReplay = start;
