@@ -63,8 +63,9 @@
 
   // the viewer: the piece big and live, with its traits and how rare each one is
   const box = WL.el('div', 'dr-view'); box.hidden = true;
-  box.innerHTML = '<div class="dr-card" role="dialog" aria-modal="true"><button class="dr-x" type="button" aria-label="Close">×</button>'
-    + '<div class="dr-big"><img alt=""></div><div class="dr-info"><h3></h3><p class="dr-name"></p><ul class="dr-traits"></ul>'
+  box.innerHTML = '<div class="dr-card" role="dialog" aria-modal="true">'
+    + '<div class="dr-head"><div class="dr-who"><h3></h3><p class="dr-name"></p></div><button class="dr-x" type="button" aria-label="Close">×</button></div>'
+    + '<div class="dr-big"><img alt=""></div><div class="dr-info"><ul class="dr-traits"></ul>'
     + '<div class="dr-nav"><button type="button" class="prev">← Prev</button><button type="button" class="next">Next →</button></div></div></div>';
   document.body.appendChild(box);
   let cur = 0;
