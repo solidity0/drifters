@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Drifters — Whitelist</title>
-<meta name="description" content="Characters, drifters, resisters. Catch one as it drifts past, then apply for the whitelist.">
+<meta name="description" content="Characters, drifters, resisters. Clear the bounty board, then apply for the whitelist.">
 <meta property="og:title" content="Drifters — Whitelist">
-<meta property="og:description" content="Characters, drifters, resisters. Catch one as it drifts past, then apply for the whitelist.">
+<meta property="og:description" content="Characters, drifters, resisters. Clear the bounty board, then apply for the whitelist.">
 <meta name="theme-color" content="#0f0d0b">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>:root{--accent:#ff8a3d;--accent-2:#ffd166;--bg:#0f0d0b;}</style>
@@ -24,13 +24,13 @@
     <div class="hero-copy">
     <p class="eyebrow">Bounty board is open</p>
     <h1><span class="c-name">Drifters</span></h1>
-    <p class="tagline">Characters, drifters, resisters. Catch one as it drifts past, then apply for the whitelist.</p>
+    <p class="tagline">Characters, drifters, resisters. Clear the bounty board, then apply for the whitelist.</p>
     <ol class="steps">
-      <li><span>1</span>Hunt the wanted drifter</li>
-      <li><span>2</span>Claim your bounty</li>
+      <li><span>1</span>Sign in with Discord</li>
+      <li><span>2</span>Clear the bounty board</li>
       <li><span>3</span>File your claim</li>
     </ol>
-    <a class="btn primary" href="#play">Start the hunt</a>
+    <a class="btn primary" href="#tasks">Open the bounty board</a>
     </div>
     <div class="hero-art" id="hero-art" aria-hidden="true"></div>
   </section>
@@ -46,33 +46,19 @@
     <div class="row me-actions"><a class="btn primary" id="me-go" href="#play"></a><button class="btn ghost" type="button" id="me-out">Log out</button></div>
   </section>
 
-  <section id="play" class="panel">
-    <h2>Bounty hunt</h2>
-    <p class="hint" id="play-hint">Each round a WANTED poster shows one drifter. Catch that exact one in the crowd before the clock runs out. Almost every decoy looks a lot like them, from round 2 the poster only stays up for a few seconds, and drifters turn around mid-flight. 4 rounds, 2 lives.</p>
-    <div id="stage" class="stage"></div>
+
+  <section id="tasks" class="panel">
+    <h2>Bounty board</h2>
+    <p class="hint">Every line has to be cleared before you can file a claim.</p>
+    <ol class="reqs" id="reqs"></ol>
+    <p class="fine reqs-note" id="reqs-note"></p>
   </section>
 
-  <section id="pass" class="panel" hidden>
-    <div class="pass">
-      <div class="pass-card">
-        <h2 class="pass-tag">Bounty claimed</h2>
-        <div class="pass-art"><img id="pass-img" alt="Your piece"></div>
-      </div>
-      <div class="pass-info">
-        <p class="pass-name" id="pass-name"></p>
-        <ul class="traits" id="pass-traits"></ul>
-        <p class="fine">A preview from the real <span class="c-name">Drifters</span> generator. It isn't the final mint.</p>
-        <div class="row">
-          <button class="btn" id="save-png" type="button">Save image</button>
-          <button class="btn ghost" id="replay" type="button">Play again</button>
-        </div>
-      </div>
-    </div>
-  </section>
+
 
   <section id="apply" class="panel locked" hidden>
     <h2>File your claim</h2>
-    <p class="hint" id="apply-lock">Bring one in first. Your bounty goes with the claim.</p>
+    <p class="hint" id="apply-lock">Clear every line on the bounty board above to unlock your claim.</p>
     <form id="apply-form" novalidate>
       <label>Wallet address
         <input name="wallet" id="f-wallet" autocomplete="off" spellcheck="false" placeholder="Paste your wallet address" required>
@@ -111,6 +97,6 @@
 <script src="engine.js"></script>
 <script src="app.js"></script>
 <script src="hero.js"></script>
-<script src="play.js"></script>
+
 </body>
 </html>
