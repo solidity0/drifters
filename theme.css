@@ -141,27 +141,4 @@ body.dr-lock{overflow:hidden}
 .top .mu-btn{border:2px solid #fffaf0;border-radius:0;font:400 15px/1 Anton,Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:7px 12px;box-shadow:3px 3px 0 #ff5b1f;opacity:1}
 .top .mu-btn.on{background:#ff5b1f;color:#16130f;border-color:#16130f}
 .top .mu-btn{--mu-slash-bg:#16130f}
-/* ===== layout v2: the wanted wall opens the page, the pitch sits under it like a newspaper band ===== */
-.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
-.top .brand{grid-column:2;grid-row:1;justify-self:center;font-size:30px}
 .top .social:empty{display:none}
-.top .mu-btn{grid-column:1;grid-row:1;justify-self:start;margin:0!important}
-.top .dc-top{grid-column:3;grid-row:1;justify-self:end;margin:0!important}
-.hero{display:grid!important;grid-template-columns:1fr!important;justify-items:stretch!important;text-align:left!important;padding-top:28px}
-.hero-art{order:-1}
-.hero .hero-copy{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:'eye eye' 'h1 tag' 'h1 steps' 'h1 cta';column-gap:44px;align-items:start;margin-top:34px;padding-top:26px;border-top:6px double var(--ink)}
-.hero .eyebrow{grid-area:eye;justify-self:start}
-.hero h1{grid-area:h1;align-self:center;margin:0}
-.hero .tagline{grid-area:tag;margin:0 0 16px!important;font-size:21px}
-.hero .steps{grid-area:steps;display:grid!important;grid-template-columns:1fr!important;justify-content:stretch;margin:0 0 18px}
-.hero .steps li{white-space:normal}
-.hero .btn.primary{grid-area:cta;justify-self:start}
-@media(max-width:780px){
-  .hero .hero-copy{grid-template-columns:1fr;grid-template-areas:'eye' 'h1' 'tag' 'steps' 'cta';text-align:center;justify-items:center;margin-top:22px}
-  .hero .eyebrow,.hero .btn.primary{justify-self:center}
-  .hero .steps{width:100%;max-width:340px}
-  .top .brand{font-size:24px}
-}
-
-/* the top bar is just the sound bell and Check my spot: the big DRIFTERS title below already names the site */
-.top .brand{display:none}
