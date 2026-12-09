@@ -59,3 +59,20 @@ input:focus,textarea:focus{border-color:var(--accent);box-shadow:4px 4px 0 var(-
 /* result card: a red rubber stamp slapped across the photo corner, traits as a bounty ledger */
 #pass .pass-tag{left:-10px;bottom:26px;transform:rotate(-9deg);padding:8px 14px 6px;font:400 26px/1 Anton,Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#c21;border:4px solid #c21;background:#fffaf0d9;box-shadow:2px 2px 0 #c2122222}
 #pass .pass-name::before{content:'Caught: ';font-size:.5em;letter-spacing:.12em;vertical-align:middle;color:#8a8172}
+/* ---- Discord, bounty-board style: a pinned wanted card with a rubber-stamp status ---- */
+.dc-top{background:#fffaf0;color:#16130f;border:2px solid #16130f;border-radius:0;box-shadow:3px 3px 0 #16130f;font:400 15px/1 Anton,Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.dc-top img{border-radius:0;filter:grayscale(1) contrast(1.2)}
+#me .me-card{background:#fffaf0;border:2px dashed #16130f;padding:18px;max-width:600px;position:relative}
+#me .me-av{border-radius:0;width:84px;height:84px;filter:grayscale(1) sepia(.4) contrast(1.15);box-shadow:none;border:3px solid #16130f;transform:rotate(-3deg)}
+#me .me-who b{font:400 28px/1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em}
+#me .me-status{border:4px solid currentColor;border-radius:0;transform:rotate(-2deg);background:transparent;font-family:Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.06em}
+#me .me-status b{font-size:24px;font-weight:400}#me .me-status span{font:500 13px/1.3 'Space Grotesk',sans-serif;text-transform:none;letter-spacing:0}
+#me .me-status.good{color:#1f7a3a}#me .me-status.wait{color:#c21}#me .me-status.none{color:#16130f}
+#me .me-steps{display:block;max-width:460px;text-align:left}
+#me .me-steps li{display:block;border:0;border-bottom:1px dashed #16130f55;border-radius:0;padding:8px 2px;font:500 15px/1.2 'Space Grotesk',sans-serif;opacity:.55}
+#me .me-steps li::before{content:'[  ]  ';font-family:ui-monospace,monospace}#me .me-steps li.ok{opacity:1}#me .me-steps li.ok::before{content:'[X]  ';color:#c21}
+.dc-btn{background:#16130f;border-radius:0;box-shadow:5px 5px 0 #c21;font:400 18px/1 Anton,Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.dc-btn:hover{background:#c21}
+.dc-field.on{border:2px dashed #16130f;border-radius:0;background:#fffaf0;box-shadow:none}
+.dc-field.on img{border-radius:0;filter:grayscale(1)}.dc-field.on b{font:400 20px/1 Anton,Impact,sans-serif;text-transform:uppercase}
+.dc-switch{border-radius:0}
