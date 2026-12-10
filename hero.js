@@ -62,6 +62,9 @@
   art.appendChild(grid);
 
   // the viewer: the piece big and live, with its traits and how rare each one is
+  WL.gen = G;
+  WL.pool = (n) => Array.from({ length: n }, (_, k) => { const idx = 1 + (WL.rnd() % 3800), p = G.generatePiece(idx, seed, 'any', { animate: true, isOneOfOne: k % 3 !== 2 }), still = G.generatePiece(idx, seed, 'any', { animate: false, isOneOfOne: k % 3 !== 2 });
+    return { name: 'Drifter #' + p.index, sub: G.characterName(p.index, seed), id: seed + ':' + idx, svg: p.svg, svgStatic: still.svg, traits: p.traits, rarity: p.rarity }; });
   const box = WL.el('div', 'dr-view'); box.hidden = true;
   box.innerHTML = '<div class="dr-card" role="dialog" aria-modal="true">'
     + '<div class="dr-head"><div class="dr-who"><h3></h3><p class="dr-name"></p></div><button class="dr-x" type="button" aria-label="Close">×</button></div>'
