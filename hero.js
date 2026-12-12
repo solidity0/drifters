@@ -1,5 +1,5 @@
-/* Freqlets hero: the Gen 1 gallery view: a wide grid of live, animated freqlets in square tiles,
-   labelled like the generator ("Freqlet #N · 1/1" in orange for one-of-ones). Tap a tile to see its traits. */
+/* FREQOS hero: the Gen 1 gallery view: a wide grid of live, animated freqos in square tiles,
+   labelled like the generator ("Freqo #N · 1/1" in orange for one-of-ones). Tap a tile to see its traits. */
 (function () {
   const G = window.ArtGen, art = document.getElementById('hero-art'), seed = WL.rnd() % 1000000;
   if (!document.querySelector('link[href*="Space+Mono"]')) {
@@ -22,9 +22,9 @@
   }
   function label(t, p) {
     const l = t.querySelector('.dr-label');
-    l.innerHTML = '<span class="nm">Freqlet </span>#' + p.index + (p.one ? ' · 1/1' : '');
+    l.innerHTML = '<span class="nm">Freqo </span>#' + p.index + (p.one ? ' · 1/1' : '');
     l.classList.toggle('one', p.one);
-    t.setAttribute('aria-label', 'Freqlet #' + p.index + ': view traits');
+    t.setAttribute('aria-label', 'Freqo #' + p.index + ': view traits');
   }
   for (let i = 0; i < N; i++) {
     const t = WL.el('button', 'dr-tile'); t.type = 'button';
@@ -64,7 +64,7 @@
   // the viewer: the piece big and live, with its traits and how rare each one is
   WL.gen = G;
   WL.pool = (n) => Array.from({ length: n }, (_, k) => { const idx = 1 + (WL.rnd() % 3800), p = G.generatePiece(idx, seed, 'any', { animate: true, isOneOfOne: k % 3 !== 2 }), still = G.generatePiece(idx, seed, 'any', { animate: false, isOneOfOne: k % 3 !== 2 });
-    return { name: 'Freqlet #' + p.index, sub: G.characterName(p.index, seed), id: seed + ':' + idx, svg: p.svg, svgStatic: still.svg, traits: p.traits, rarity: p.rarity }; });
+    return { name: 'Freqo #' + p.index, sub: G.characterName(p.index, seed), id: seed + ':' + idx, svg: p.svg, svgStatic: still.svg, traits: p.traits, rarity: p.rarity }; });
   const box = WL.el('div', 'dr-view'); box.hidden = true;
   box.innerHTML = '<div class="dr-card" role="dialog" aria-modal="true">'
     + '<div class="dr-head"><div class="dr-who"><h3></h3><p class="dr-name"></p></div><button class="dr-x" type="button" aria-label="Close">×</button></div>'
@@ -77,9 +77,9 @@
     const p = pieces[cur];
     // drawn straight into the page so it animates on phones too (iPhones can freeze a reused image)
     const big = box.querySelector('.dr-big');
-    big.innerHTML = p.svg; big.setAttribute('aria-label', 'Freqlet #' + p.index);
+    big.innerHTML = p.svg; big.setAttribute('aria-label', 'Freqo #' + p.index);
     const sv = big.querySelector('svg'); if (sv) { sv.removeAttribute('width'); sv.removeAttribute('height'); sv.setAttribute('preserveAspectRatio', 'xMidYMid meet'); }
-    box.querySelector('h3').textContent = 'Freqlet #' + p.index;
+    box.querySelector('h3').textContent = 'Freqo #' + p.index;
     box.querySelector('h3').classList.toggle('one', p.one);
     box.querySelector('.dr-name').textContent = G.characterName(p.index, seed) + (p.one ? ' · 1/1' : '');
     const ul = box.querySelector('.dr-traits'); ul.innerHTML = '';
