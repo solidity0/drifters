@@ -1,7 +1,7 @@
 // Site settings. Edit this file to rename the collection or connect the Google Sheet (see SETUP.md).
 window.SITE = {
-  name: "MORFITS",
-  slug: "morfits",
+  name: "Freqlets",
+  slug: "freqlets",
   // Google Apps Script web app URL (SETUP.md). Until it's set, the form says applications open soon.
   sheetEndpoint: '',
   // set to false to close applications
@@ -15,11 +15,11 @@ window.SITE = {
   discordServerId: '',
   // optional: when the list comes out, shown to players who applied, e.g. 'Dec 20'
   resultsDate: '',
-  question: "Why do you want a Morfit?",
+  question: "Why do you want a Freqlet?",
   // ---- requirements (SETUP.md step 3). The backend reads this file too, so the checks can't be skipped. ----
-  // your collection's X account applicants must follow, e.g. 'morfitsnft'
+  // your collection's X account applicants must follow, e.g. 'freqletsnft'
   xHandle: '',
-  // posts applicants must like and repost, e.g. ['https://x.com/morfitsnft/status/1234567890']
+  // posts applicants must like and repost, e.g. ['https://x.com/freqletsnft/status/1234567890']
   pinnedPosts: [],
   // X accounts younger than this can't apply (0 turns the check off)
   minXAgeDays: 30,

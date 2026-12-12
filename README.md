@@ -1,6 +1,6 @@
-# MORFITS — whitelist
+# Freqlets — whitelist
 
-Whitelist site for MORFITS. Visitors play with the real MORFITS generator (Verify your X account), get their own piece, and apply with their wallet address, X handle, Discord username and a short answer. Applications go to a Google Sheet.
+Whitelist site for Freqlets. Visitors play with the real Freqlets generator (Verify your X account), get their own piece, and apply with their wallet address, X handle, Discord username and a short answer. Applications go to a Google Sheet.
 
 Setup (Google Sheet, settings, renaming, custom domain): see [SETUP.md](SETUP.md).
 
@@ -10,8 +10,8 @@ Setup (Google Sheet, settings, renaming, custom domain): see [SETUP.md](SETUP.md
 |---|---|
 | `index.html`, `style.css` | The page |
 | `config.js` | Name, Sheet URL, links, form question |
-| `play.js` | The MORFITS interaction |
-| `engine.js` | The MORFITS art engine (from the generator hub) |
+| `play.js` | The Freqlets interaction |
+| `engine.js` | The Freqlets art engine (from the generator hub) |
 | `app.js` | Piece card, image saving, application form |
 | `apps-script.gs` | Google Apps Script that writes applications to the Sheet |
 
