@@ -1,6 +1,6 @@
-# Drifters — whitelist
+# MORFITS — whitelist
 
-Whitelist site for Drifters. Visitors play with the real Drifters generator (Verify your X account), get their own piece, and apply with their wallet address, X handle, Discord username and a short answer. Applications go to a Google Sheet.
+Whitelist site for MORFITS. Visitors play with the real MORFITS generator (Verify your X account), get their own piece, and apply with their wallet address, X handle, Discord username and a short answer. Applications go to a Google Sheet.
 
 Setup (Google Sheet, settings, renaming, custom domain): see [SETUP.md](SETUP.md).
 
@@ -10,8 +10,8 @@ Setup (Google Sheet, settings, renaming, custom domain): see [SETUP.md](SETUP.md
 |---|---|
 | `index.html`, `style.css` | The page |
 | `config.js` | Name, Sheet URL, links, form question |
-| `play.js` | The Drifters interaction |
-| `engine.js` | The Drifters art engine (from the generator hub) |
+| `play.js` | The MORFITS interaction |
+| `engine.js` | The MORFITS art engine (from the generator hub) |
 | `app.js` | Piece card, image saving, application form |
 | `apps-script.gs` | Google Apps Script that writes applications to the Sheet |
 
