@@ -42,11 +42,11 @@ input:focus,textarea:focus{border-color:var(--accent);box-shadow:4px 4px 0 var(-
 .hero-art{position:relative;height:auto;width:100%}
 .dr-gallery{--gc:7;display:grid;grid-template-columns:repeat(var(--gc),1fr);gap:8px;width:100%;padding:10px;background:#080808;border:1px solid #222;box-shadow:6px 6px 0 var(--accent)}
 .dr-tile{display:flex;flex-direction:column;background:#141414;border:1px solid #222;overflow:hidden;transition:border-color .15s}
-.dr-tile:hover{border-color:#f7931a}
+.dr-tile:hover{border-color:#ff3ea5}
 .dr-tile .art{aspect-ratio:1;background:#0e0e0e}
 .dr-tile img{display:block;width:100%;height:100%}
 .dr-label{display:block;text-align:left;height:24px;line-height:24px;padding:0 7px;font:10px 'Space Mono',ui-monospace,monospace;color:#f0f0f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0;text-transform:none}
-.dr-label.one{color:#f7931a;font-weight:700}
+.dr-label.one{color:#ff3ea5;font-weight:700}
 @media(max-width:1100px){.dr-gallery{--gc:5}.dr-tile:nth-child(n+16){display:none}}
 @media(max-width:700px){.dr-gallery{--gc:3;gap:5px;padding:6px}.dr-tile:nth-child(n+10){display:none}.dr-label{height:20px;line-height:20px;font-size:9px;padding:0 5px}}
 .caught .btn.ghost{color:#fffaf0;border-color:#fffaf0;box-shadow:4px 4px 0 #fffaf055}
@@ -99,19 +99,19 @@ body{--x-theme:light}
 #tasks .req.doing{box-shadow:5px 5px 0 #b5650d}
 /* gallery tiles are buttons: tap one to see its traits */
 .dr-tile{padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
-.dr-tile:focus-visible{outline:2px solid #f7931a;outline-offset:1px}
+.dr-tile:focus-visible{outline:2px solid #ff3ea5;outline-offset:1px}
 @media(max-width:700px){.dr-label .nm{display:none}}
 /* trait viewer, in the Gen 1 generator's dark style. The header (name + close) stays pinned at the top. */
 .dr-view{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.75)}
 .dr-view[hidden]{display:none}
 body.dr-lock{overflow:hidden}
-.dr-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:18px;width:min(860px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;background:#141414;border:1px solid #222;border-top:3px solid #f7931a;color:#f0f0f0;font:12px 'Space Mono',ui-monospace,monospace;text-align:left;overscroll-behavior:contain}
+.dr-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:18px;width:min(860px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;background:#141414;border:1px solid #222;border-top:3px solid #ff3ea5;color:#f0f0f0;font:12px 'Space Mono',ui-monospace,monospace;text-align:left;overscroll-behavior:contain}
 .dr-head{grid-column:1/-1;position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px 10px 18px;background:#141414;border-bottom:1px solid #222}
 .dr-who{min-width:0}
-.dr-head h3{margin:0;font:700 16px 'Space Mono',ui-monospace,monospace;letter-spacing:0;text-transform:none;color:#f0f0f0}.dr-head h3.one{color:#f7931a}
+.dr-head h3{margin:0;font:700 16px 'Space Mono',ui-monospace,monospace;letter-spacing:0;text-transform:none;color:#f0f0f0}.dr-head h3.one{color:#ff3ea5}
 .dr-name{margin:2px 0 0;color:#888;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dr-x{flex:none;width:40px;height:40px;display:grid;place-items:center;padding:0;font:400 24px/1 'Space Mono',ui-monospace,monospace;border:1px solid #333;background:#1d1d1d;color:#f0f0f0;cursor:pointer}
-.dr-x:hover{border-color:#f7931a;color:#f7931a}
+.dr-x:hover{border-color:#ff3ea5;color:#ff3ea5}
 .dr-big{margin:14px 0 18px 18px;aspect-ratio:1;background:#0e0e0e}.dr-big img{display:block;width:100%;height:100%}
 .dr-info{padding:14px 18px 18px 0;display:flex;flex-direction:column;gap:12px}
 /* traits: a compact two-column grid of small cells */
@@ -120,12 +120,12 @@ body.dr-lock{overflow:hidden}
 .dr-traits .k{grid-area:k;color:#666;text-transform:uppercase;font-size:9px;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dr-traits .v{grid-area:v;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dr-traits .r{grid-area:r;font-size:8px;text-transform:uppercase;letter-spacing:.06em;color:#777;align-self:center}
-.dr-traits .r.uncommon{color:#4fc3f7}.dr-traits .r.rare{color:#b388ff}.dr-traits .r.legendary{color:#f7931a}
+.dr-traits .r.uncommon{color:#4fc3f7}.dr-traits .r.rare{color:#b388ff}.dr-traits .r.legendary{color:#ff3ea5}
 .dr-nav{display:flex;gap:8px}.dr-nav button{flex:1;font:inherit;padding:9px 14px;border:1px solid #222;background:transparent;color:#f0f0f0;cursor:pointer}
-.dr-nav button:hover{border-color:#f7931a;color:#f7931a}
+.dr-nav button:hover{border-color:#ff3ea5;color:#ff3ea5}
 @media(max-width:700px){
   .dr-view{padding:0;align-items:stretch}
-  .dr-card{grid-template-columns:1fr;width:100%;max-height:none;height:100%;border:0;border-top:3px solid #f7931a}
+  .dr-card{grid-template-columns:1fr;width:100%;max-height:none;height:100%;border:0;border-top:3px solid #ff3ea5}
   .dr-head{padding:10px 10px 8px 14px}
   .dr-big{margin:12px auto 0;width:min(100% - 28px,44vh);width:min(calc(100% - 28px),44dvh)}
   .dr-info{padding:12px 14px calc(14px + env(safe-area-inset-bottom))}
